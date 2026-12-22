@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài khảo sát đầu vào · Vinphaco ETC miền Bắc</title>
+<link rel="icon" href="img/vinphaco.png">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--navy:#2B1F6B;--red:#D7261E;--ink:#1F2937;--gray:#6B7280;--light:#EEF0F8;--line:#C9CCE0;--green:#1E7B4F;--bg:#F7F8FC}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .bar img.v{height:38px}.bar img.u{height:16px;margin-left:auto}
+  .prog{height:4px;background:var(--light)}.prog i{display:block;height:4px;background:var(--red);width:0;transition:width .3s}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--red);text-transform:uppercase;margin:0 0 4px}
+  h1{font-size:25px;line-height:1.25;color:var(--navy);margin:0 0 12px}
+  h2{font-size:21px;line-height:1.3;color:var(--navy);margin:0 0 10px}
+  p{margin:0 0 12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+  .note{background:var(--light);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--ink)}
+  .muted{color:var(--gray);font-size:14px}
+  ul.steps{padding-left:20px;margin:6px 0 0}ul.steps li{margin-bottom:4px}
+  label.f{display:block;font-weight:600;margin:12px 0 6px}
+  input[type=text],select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:96px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:1px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;cursor:pointer;color:var(--ink)}
+  .opt .dot{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
+  .opt.sel{border-color:var(--navy);background:var(--light)}.opt.sel .dot{border:7px solid var(--navy)}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:16px}
+  .chk input{width:22px;height:22px;margin-top:2px;flex:0 0 22px;accent-color:var(--navy)}
+  .scale{display:flex;gap:8px}.scale button{flex:1;font:inherit;font-weight:700;padding:12px 0;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--navy)}
+  .scale button.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .scale-l{display:flex;justify-content:space-between;font-size:13px;color:var(--gray);margin-top:4px}
+  footer.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  footer.nav .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+  .btn{font:inherit;font-weight:700;border-radius:12px;padding:14px 18px;border:0;cursor:pointer}
+  .btn.p{background:var(--navy);color:#fff;flex:1}.btn.s{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn.r{background:var(--red);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .qno{font-size:14px;font-weight:700;color:var(--gray);margin-bottom:6px}
+  .doctor{display:flex;gap:12px;align-items:center;background:var(--light);border-radius:12px;padding:12px;margin:10px 0}
+  .doctor .av{flex:0 0 48px;height:48px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .quote{font-style:italic;color:var(--ink)}
+  .vidwrap{position:relative;background:#111;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:60vh;margin:10px auto;width:100%}
+  .vidwrap video{width:100%;height:100%;object-fit:cover;display:block}
+  .vidwrap video.mirror{transform:scaleX(-1)}
+  .vidwrap .big small{display:block;font-size:16px;font-weight:600;text-align:center}
+  .vidwrap .live{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-weight:700;font-size:14px;border-radius:20px;padding:4px 10px;display:none}
+  .vidwrap .big{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:64px;font-weight:800;background:rgba(0,0,0,.35)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.row .btn{flex:1}
+  .ok{color:var(--green);font-weight:700}
+  .err{color:var(--red);font-size:15px;margin-top:8px}
+  .anon{border:2px dashed var(--navy)}
+  .hidden{display:none!important}
+  .done{text-align:center;padding-top:30px}.done .ic{font-size:56px}
+  .demo{background:#FFF4D6;border:1px solid #F0D58A;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+  .upl{height:10px;background:var(--light);border-radius:6px;overflow:hidden;margin:10px 0}.upl i{display:block;height:10px;background:var(--navy);width:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><img class="v" src="img/vinphaco.png" alt="Vinphaco"><div class="muted" style="line-height:1.2"><b style="color:var(--navy)">Khảo sát đầu vào</b><br>Lớp 18/01/2027</div><img class="u" src="img/uplift.png" alt="Uplift"></div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+<main id="app"></main>
+<footer class="nav"><div class="in"><button class="btn s" id="back">Quay lại</button><button class="btn p" id="next">Bắt đầu</button></div></footer>
+
+<script>
+/* ===== Cấu hình: dán URL Web App của Google Apps Script vào đây. Để trống = chế độ chạy thử, không lưu dữ liệu. ===== */
+const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyN5tuGaLfOVHon0CkYRTguMBLUbozbCqJWvWheGubLhBOFydAaNV_73-hj192TkYQ/exec";
+const MAX_SEC = 90, PREP_SEC = 20;
+
+const QUESTIONS = [
+ {t:"Anh chị đến khoa đúng giờ giao ban vừa xong. Bác sĩ đi ngang qua, nói nhanh: “Tôi bận, để lúc khác.” Anh chị làm gì?",
+  o:{a:"Đứng chờ ở hành lang đến khi bác sĩ rảnh rồi gặp.",b:"Gửi lại tài liệu cho điều dưỡng rồi đi khoa khác.",c:"Cảm ơn bác sĩ, xin một thời điểm cụ thể khoảng hai phút trong tuần mà bác sĩ thấy thuận tiện.",d:"Tranh thủ nói nhanh ba mươi giây về điểm mạnh của sản phẩm."}},
+ {t:"Một bác sĩ chưa ủng hộ đã từ chối gặp anh chị ba lần liên tiếp. Bước tiếp theo hợp lý nhất là gì?",
+  o:{a:"Chuyển sang khách hàng khác vì bác sĩ này không có tiềm năng.",b:"Ghi lại lý do từng lần từ chối, rồi đổi cách tiếp cận: hẹn trước qua điện thoại, đi cùng Quản lý vùng, hoặc mời tham dự một buổi sinh hoạt khoa học.",c:"Tiếp tục ghé đều mỗi tuần như cũ cho bác sĩ quen mặt.",d:"Báo Quản lý vùng là bác sĩ này không hợp tác."}},
+ {t:"Bác sĩ nói: “Thuốc bên em giá cao hơn thuốc tôi đang dùng.” Anh chị phản hồi thế nào?",
+  o:{a:"Hỏi thêm bác sĩ đang cân nhắc chi phí cho nhóm người bệnh nào, rồi trình bày giá trị liên quan đúng nhóm người bệnh đó.",b:"Nói rằng thuốc của đối thủ kém chất lượng hơn nên mới rẻ.",c:"Gợi ý sẽ có hỗ trợ thêm cho riêng bác sĩ nếu bác sĩ dùng.",d:"Đồng ý là giá cao rồi chuyển sang chủ đề khác."}},
+ {t:"Bác sĩ đang ủng hộ ít hỏi một số liệu nghiên cứu mà anh chị không nhớ chắc. Anh chị làm gì?",
+  o:{a:"Trả lời theo trí nhớ để bác sĩ không mất niềm tin.",b:"Nói rõ mình chưa chắc, xin hẹn gửi tài liệu có nguồn trong một thời hạn cụ thể và giữ đúng hẹn.",c:"Khéo léo chuyển sang điểm mạnh khác của sản phẩm.",d:"Khẳng định thuốc đã được dùng rộng rãi, bác sĩ cứ yên tâm."}},
+ {t:"Một bác sĩ trước đây ủng hộ nhiều, nay giảm hẳn sau khi Công ty thay đổi cách làm việc với khách hàng. Anh chị ưu tiên làm gì?",
+  o:{a:"Chia sẻ với bác sĩ rằng chính sách mới cũng làm mình khó.",b:"Chờ một thời gian, có thể chính sách sẽ thay đổi lại.",c:"Tăng số lần ghé thăm để giữ quan hệ.",d:"Xin gặp để lắng nghe điều gì đã thay đổi với bác sĩ, rồi đề xuất giá trị chuyên môn mới phù hợp, như cập nhật khoa học hay hội thảo."}},
+ {t:"Đầu tháng, chỉ tiêu cao, anh chị phụ trách khoảng 20 khách hàng. Anh chị phân bổ thời gian thế nào?",
+  o:{a:"Thăm đều tất cả khách hàng để không bỏ sót ai.",b:"Tập trung vào khách hàng đang ủng hộ nhiều cho chắc doanh số.",c:"Xếp khách hàng theo mức độ ủng hộ và số người bệnh phù hợp, chọn vài khách hàng ưu tiên ở từng mức và lên kế hoạch riêng cho từng người.",d:"Ưu tiên những khách hàng dễ gặp, gần tuyến đường đi."}},
+ {t:"Cuộc trao đổi với một bác sĩ chưa ủng hộ diễn ra khá cởi mở. Anh chị kết thúc thế nào?",
+  o:{a:"Cảm ơn và chào bác sĩ, để lần sau tính tiếp.",b:"Đề nghị bác sĩ kê đơn ngay từ tuần này.",c:"Hỏi bác sĩ khi nào sẽ dùng thử sản phẩm.",d:"Tóm tắt điều bác sĩ quan tâm và đề nghị một bước nhỏ cụ thể, như hẹn lần gặp tiếp theo kèm tài liệu đúng điều bác sĩ quan tâm."}},
+ {t:"Một đồng nghiệp nói: “Khách hàng miền Bắc khó lắm, làm cách nào cũng vậy thôi.” Anh chị phản hồi thế nào?",
+  o:{a:"Đồng ý, vì thực tế đúng là như vậy.",b:"Ghi nhận là khó, rồi rủ đồng nghiệp cùng nhìn lại một khách hàng cụ thể đã chuyển biến và cách đã làm được.",c:"Tranh luận để chứng minh đồng nghiệp sai.",d:"Không nói gì, tập trung vào việc của mình."}}
+];
+
+const SCENARIOS = [
+ {id:1, title:"Tình huống 1 · Cuộc gọi đầu tiên", ctx:"Anh chị gọi điện cho bác sĩ Hạnh, khoa Nội, một bác sĩ chưa ủng hộ sản phẩm của Công ty, để xin một cuộc hẹn ngắn. Sau lời chào, bác sĩ trả lời:", quote:"Tôi đang bận. Mà tôi cũng quen dùng thuốc khác rồi, em cứ gửi tài liệu qua là được.", audio:"audio/tinh-huong-1.mp3"},
+ {id:2, title:"Tình huống 2 · Bác sĩ đang ủng hộ ít", ctx:"Bác sĩ Hạnh có dùng sản phẩm của Công ty nhưng chỉ cho vài trường hợp. Trong một lần gặp, bác sĩ nói:", quote:"Thuốc bên em tôi có dùng, nhưng chỉ cho vài trường hợp thôi. Thuốc tôi đang dùng vẫn ổn, mà giá lại dễ chịu hơn. Em nói xem, tại sao tôi phải đổi?", audio:"audio/tinh-huong-2.mp3"}
+];
+
+const DIFFS = ["Khó gặp được bác sĩ, khó xin được lịch hẹn","Bác sĩ đã quen dùng thuốc khác","Bác sĩ quan tâm nhiều đến yếu tố thương mại","Không biết nói gì để bác sĩ thay đổi","Thiếu tài liệu, thông tin chuyên môn phù hợp","Áp lực chỉ tiêu, không đủ thời gian","Thiếu hỗ trợ từ quản lý hoặc đồng nghiệp","Tâm lý ngại bị từ chối"];
+
+const S = {step:0, consent:false, profile:{name:"",code:"",area:"",role:""}, order:{}, ans:{}, vids:{}, attempts:{}, anon:{conf:0,diffs:[],other:"",quit:"",hope:""}, started:new Date().toISOString()};
+QUESTIONS.forEach((q,i)=>{const k=Object.keys(q.o);for(let j=k.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[k[j],k[r]]=[k[r],k[j]]}S.order[i]=k});
+
+const STEPS = ["intro","profile","p1intro",...QUESTIONS.map((_,i)=>"q"+i),"p2intro",...SCENARIOS.map(s=>"v"+s.id),"p3","review","sending","done"];
+const app=document.getElementById("app"), nextB=document.getElementById("next"), backB=document.getElementById("back");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let stream=null, rec=null, chunks=[], timer=null, audioEl=null;
+
+function stopCam(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} if(timer){clearInterval(timer);timer=null} if(audioEl){audioEl.pause()} }
+
+function render(){
+  stopCam();
+  const st=STEPS[S.step]; window.scrollTo(0,0);
+  document.getElementById("prog").style.width=Math.round(100*S.step/(STEPS.length-1))+"%";
+  backB.classList.toggle("hidden", S.step===0 || st==="sending" || st==="done");
+  nextB.classList.remove("hidden"); nextB.disabled=false;
+  const demo = BACKEND_URL? "" : '<div class="demo">Bản chạy thử: câu trả lời và video <b>không được lưu</b>.</div>';
+  if(st==="intro"){
+    app.innerHTML=demo+`<p class="eyebrow">Kỹ năng thuyết phục khách hàng bệnh viện</p><h1>Bài khảo sát đầu vào</h1>
+    <p>Kính chào anh chị. Bài khảo sát giúp giảng viên hiểu cách anh chị đang làm việc với khách hàng, để lớp học ngày <b>18/01/2027</b> đi đúng vào những tình huống anh chị gặp hằng ngày.</p>
+    <div class="card"><b>Thời gian: khoảng 15–20 phút</b><ul class="steps"><li><b>Phần 1:</b> 8 tình huống, chọn cách xử lý phù hợp nhất.</li><li><b>Phần 2:</b> nghe 2 câu nói của bác sĩ và tự quay video trả lời, mỗi lần tối đa 90 giây.</li><li><b>Phần 3:</b> chia sẻ ẩn danh, không gắn với tên anh chị.</li></ul></div>
+    <div class="note"><b>Chuẩn bị:</b> chỗ yên tĩnh, đủ sáng; bật âm lượng hoặc đeo tai nghe; cho phép trang dùng camera và micro khi được hỏi.</div>
+    <div class="card" style="margin-top:14px"><b>Về dữ liệu của anh chị</b><p class="muted" style="margin:6px 0 0">Kết quả và video chỉ dùng để thiết kế bài học và so sánh sự tiến bộ của chính anh chị sau khoá học. Chỉ giảng viên và bộ phận phụ trách đào tạo của Công ty được xem video; video không chia sẻ công khai và được xoá sau 90 ngày kể từ ngày học. Không có câu trả lời nào bị coi là sai: hãy trả lời đúng như cách anh chị đang làm.</p>
+    <label class="chk"><input type="checkbox" id="cs" ${S.consent?"checked":""}><span>Tôi đã đọc và đồng ý để giảng viên và bộ phận đào tạo sử dụng câu trả lời và video của tôi cho mục đích trên.</span></label></div>`;
+    nextB.textContent="Bắt đầu"; nextB.disabled=!S.consent;
+    document.getElementById("cs").onchange=e=>{S.consent=e.target.checked;nextB.disabled=!S.consent};
+  }
+  else if(st==="profile"){
+    const p=S.profile;
+    app.innerHTML=demo+`<p class="eyebrow">Thông tin học viên</p><h1>Anh chị cho biết một vài thông tin</h1>
+    <label class="f" for="nm">Họ và tên</label><input type="text" id="nm" autocomplete="name" value="${esc(p.name)}">
+    <label class="f" for="cd">Mã số nhân viên</label><input type="text" id="cd" autocapitalize="characters" value="${esc(p.code)}">
+    <label class="f" for="ar">Vùng phụ trách</label><select id="ar"><option value="">Chọn vùng</option>${["Vùng 1","Vùng 2","Vùng 3","Vùng 4","Toàn miền Bắc","Khác"].map(v=>`<option ${p.area===v?"selected":""}>${v}</option>`).join("")}</select>
+    <label class="f" for="rl">Vị trí</label><select id="rl"><option value="">Chọn vị trí</option>${["Trình dược viên","Quản lý vùng","Giám đốc"].map(v=>`<option ${p.role===v?"selected":""}>${v}</option>`).join("")}</select>
+    <p class="muted" style="margin-top:12px">Mã số nhân viên giúp Công ty đối chiếu kết quả trước và sau khoá học của chính anh chị.</p>`;
+    const chk=()=>{p.name=nm.value.trim();p.code=cd.value.trim().toUpperCase();p.area=ar.value;p.role=rl.value;nextB.disabled=!(p.name&&p.code&&p.area&&p.role)};
+    ["nm","cd","ar","rl"].forEach(id=>{document.getElementById(id).oninput=chk;document.getElementById(id).onchange=chk});
+    nextB.textContent="Tiếp tục"; chk();
+  }
+  else if(st==="p1intro"){
+    app.innerHTML=`<p class="eyebrow">Phần 1 / 3</p><h1>Xử lý tình huống</h1><p>Có 8 tình huống thường gặp khi làm việc với bác sĩ. Với mỗi tình huống, anh chị chọn <b>một</b> cách xử lý mà mình thấy phù hợp nhất.</p><div class="note">Các lựa chọn đều có thể gặp ngoài thực tế. Hãy chọn theo cách anh chị thật sự sẽ làm.</div>`;
+    nextB.textContent="Bắt đầu phần 1";
+  }
+  else if(st.startsWith("q")){
+    const i=+st.slice(1), q=QUESTIONS[i];
+    app.innerHTML=`<p class="eyebrow">Phần 1 · Tình huống ${i+1}/${QUESTIONS.length}</p><h2>${esc(q.t)}</h2><div id="opts"></div>`;
+    const box=document.getElementById("opts");
+    S.order[i].forEach(k=>{const b=document.createElement("button");b.className="opt"+(S.ans[i]===k?" sel":"");b.innerHTML='<span class="dot"></span><span></span>';b.lastChild.textContent=q.o[k];b.onclick=()=>{S.ans[i]=k;[...box.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel");nextB.disabled=false};box.appendChild(b)});
+    nextB.textContent= i===QUESTIONS.length-1?"Sang phần 2":"Tiếp theo"; nextB.disabled=!S.ans[i];
+  }
+  else if(st==="p2intro"){
+    app.innerHTML=`<p class="eyebrow">Phần 2 / 3</p><h1>Tự quay video trả lời bác sĩ</h1>
+    <p>Anh chị sẽ nghe 2 câu nói của một bác sĩ. Sau mỗi câu, hãy trả lời như đang nói chuyện thật với bác sĩ đó.</p>
+    <div class="card"><ul class="steps"><li>Bấm <b>Nghe bác sĩ nói</b>.</li><li>Có ${PREP_SEC} giây suy nghĩ. Sẵn sàng sớm thì bấm <b>Quay ngay</b>.</li><li>Nói tối đa ${MAX_SEC} giây, bấm <b>Dừng</b> khi xong.</li><li>Xem lại, mỗi tình huống được <b>quay lại 1 lần</b>.</li></ul></div>
+    <div class="note">Đây không phải bài kiểm tra trình bày. Không cần nói hay, chỉ cần nói đúng cách anh chị đang làm ngoài thực tế.</div>`;
+    nextB.textContent="Bắt đầu phần 2";
+  }
+  else if(st.startsWith("v")) renderVideo(SCENARIOS.find(s=>"v"+s.id===st));
+  else if(st==="p3"){
+    const a=S.anon;
+    app.innerHTML=`<p class="eyebrow">Phần 3 / 3 · Ẩn danh</p><h1>Chia sẻ thật lòng</h1>
+    <div class="card anon"><b>Phần này không gắn với tên và mã số của anh chị.</b> Câu trả lời được lưu riêng, chỉ dùng để giảng viên hiểu khó khăn chung của đội ngũ.</div>
+    <label class="f">Anh chị tự tin đến đâu khi phải thuyết phục một bác sĩ chưa ủng hộ?</label>
+    <div class="scale" id="sc">${[1,2,3,4,5].map(n=>`<button class="${a.conf===n?"sel":""}" data-n="${n}">${n}</button>`).join("")}</div><div class="scale-l"><span>Chưa tự tin</span><span>Rất tự tin</span></div>
+    <label class="f">Điều gì đang khó nhất khi anh chị làm việc với bác sĩ? (chọn tối đa 3)</label>
+    <div id="df">${DIFFS.map((d,i)=>`<label class="chk"><input type="checkbox" value="${i}" ${a.diffs.includes(i)?"checked":""}><span>${esc(d)}</span></label>`).join("")}</div>
+    <input type="text" id="ot" placeholder="Khó khăn khác (nếu có)" value="${esc(a.other)}">
+    <label class="f" for="qt">Lần gần nhất anh chị muốn dừng theo đuổi một khách hàng là vì điều gì?</label><textarea id="qt">${esc(a.quit)}</textarea>
+    <label class="f" for="hp">Anh chị mong khoá học giúp mình điều gì nhất?</label><textarea id="hp">${esc(a.hope)}</textarea>`;
+    document.querySelectorAll("#sc button").forEach(b=>b.onclick=()=>{a.conf=+b.dataset.n;document.querySelectorAll("#sc button").forEach(x=>x.classList.toggle("sel",x===b));chk()});
+    document.querySelectorAll("#df input").forEach(c=>c.onchange=()=>{const v=[...document.querySelectorAll("#df input:checked")].map(x=>+x.value);if(v.length>3){c.checked=false;return}a.diffs=v});
+    ot.oninput=()=>a.other=ot.value; qt.oninput=()=>a.quit=qt.value; hp.oninput=()=>a.hope=hp.value;
+    const chk=()=>nextB.disabled=!a.conf; nextB.textContent="Xem lại và gửi"; chk();
+  }
+  else if(st==="review"){
+    const p=S.profile;
+    app.innerHTML=`<p class="eyebrow">Hoàn tất</p><h1>Kiểm tra trước khi gửi</h1>
+    <div class="card"><b>${esc(p.name)}</b><br><span class="muted">Mã số ${esc(p.code)} · ${esc(p.area)} · ${esc(p.role)}</span></div>
+    <div class="card">Phần 1: <span class="ok">đã trả lời ${Object.keys(S.ans).length}/${QUESTIONS.length} tình huống</span><br>Phần 2: ${SCENARIOS.map(s=>S.vids[s.id]?`<span class="ok">video ${s.id} ✓</span>`:`<span class="err">thiếu video ${s.id}</span>`).join(" · ")}<br>Phần 3: <span class="ok">đã điền</span></div>
+    <p class="muted">Video có dung lượng vài MB, anh chị nên dùng Wi-Fi hoặc 4G ổn định. Không đóng trang khi đang gửi.</p>`;
+    nextB.textContent="Gửi bài"; nextB.disabled=!SCENARIOS.every(s=>S.vids[s.id]);
+  }
+  else if(st==="sending"){ nextB.classList.add("hidden"); app.innerHTML=`<h1>Đang gửi bài…</h1><p id="smsg">Đang gửi phần trả lời.</p><div class="upl"><i id="upb"></i></div><p class="err hidden" id="serr"></p><button class="btn r hidden" id="retry">Gửi lại</button>`; send(); }
+  else if(st==="done"){
+    nextB.classList.add("hidden");
+    app.innerHTML=`<div class="done"><div class="ic">✅</div><h1>Cảm ơn anh chị!</h1><p>Bài khảo sát đã được ghi nhận.</p><p class="muted">Hẹn gặp anh chị tại lớp học ngày 18/01/2027.</p>${BACKEND_URL?"":'<div class="demo">Bản chạy thử: không có dữ liệu nào được lưu.</div>'}</div>`;
+  }
+}
+
+function renderVideo(sc){
+  const has=S.vids[sc.id], left=1-(S.attempts[sc.id]||0);
+  app.innerHTML=`<p class="eyebrow">Phần 2 · ${sc.id}/${SCENARIOS.length}</p><h2>${esc(sc.title)}</h2><p>${esc(sc.ctx)}</p>
+  <div class="doctor"><div class="av">BS</div><div><div class="quote" id="qtx">Bấm nút bên dưới để nghe bác sĩ nói.</div></div></div>
+  <button class="btn s" id="play" style="width:100%">🔊 Nghe bác sĩ nói</button>
+  <div class="vidwrap" id="vw"><video id="vv" playsinline muted></video><span class="live" id="live">● 0:00</span><div class="big" id="big"></div></div>
+  <div class="row" id="ctl"></div><p class="err hidden" id="verr"></p>
+  <details style="margin-top:12px"><summary class="muted">Không quay được trên trang này?</summary><p class="muted">Quay bằng camera điện thoại (tối đa ${MAX_SEC} giây, nên chọn chất lượng thấp nhất), rồi chọn tệp tại đây:</p><input type="file" id="fb" accept="video/*" capture="user"></details>`;
+  audioEl=new Audio(sc.audio);
+  const vv=document.getElementById("vv"), ctl=document.getElementById("ctl"), live=document.getElementById("live"), big=document.getElementById("big"), verr=document.getElementById("verr");
+  const err=m=>{verr.textContent=m;verr.classList.remove("hidden")};
+  nextB.textContent = sc.id===SCENARIOS.length?"Sang phần 3":"Tình huống tiếp theo"; nextB.disabled=!has;
+  const setCtl=h=>{ctl.innerHTML=h};
+  function showPreview(){ const v=S.vids[sc.id]; vv.srcObject=null; vv.classList.remove("mirror"); vv.src=URL.createObjectURL(v.blob); vv.muted=false; vv.controls=true; big.style.display="none"; live.style.display="none";
+    const l=1-(S.attempts[sc.id]||0);
+    setCtl(`<span class="ok" style="flex-basis:100%">Đã có video (${(v.blob.size/1048576).toFixed(1)} MB). Xem lại ở trên.</span>${l>0?'<button class="btn s" id="redo">Quay lại (còn 1 lần)</button>':'<span class="muted">Đã dùng hết lượt quay lại.</span>'}`);
+    const r=document.getElementById("redo"); if(r) r.onclick=()=>{S.attempts[sc.id]=(S.attempts[sc.id]||0)+1; delete S.vids[sc.id]; nextB.disabled=true; startCam()};
+    nextB.disabled=false; }
+  async function startCam(){
+    verr.classList.add("hidden");
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:{echoCancellation:true,noiseSuppression:true}}); }
+    catch(e){ err(e.name==="NotAllowedError"?"Anh chị chưa cho phép dùng camera và micro. Hãy cho phép trong cài đặt trình duyệt rồi tải lại trang, hoặc dùng cách quay bằng camera điện thoại ở bên dưới.":"Không mở được camera trên thiết bị này. Anh chị dùng cách quay bằng camera điện thoại ở bên dưới."); return; }
+    vv.controls=false; vv.removeAttribute("src"); vv.srcObject=stream; vv.muted=true; vv.classList.add("mirror"); vv.play();
+    let s=PREP_SEC; big.style.display="flex"; const showS=()=>{big.innerHTML="<div>"+s+"<small>giây chuẩn bị</small></div>"}; showS();
+    setCtl('<button class="btn r" id="go">● Quay ngay</button>');
+    document.getElementById("go").onclick=startRec;
+    timer=setInterval(()=>{s--; showS(); if(s<=0) startRec()},1000);
+  }
+  function startRec(){
+    if(timer){clearInterval(timer);timer=null} big.style.display="none";
+    const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp8,opus","video/webm"]; const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
+    try{ rec=new MediaRecorder(stream, mt?{mimeType:mt,videoBitsPerSecond:600000,audioBitsPerSecond:64000}:{videoBitsPerSecond:600000}); }catch(e){ err("Trình duyệt không hỗ trợ quay trực tiếp. Anh chị dùng cách quay bằng camera điện thoại ở bên dưới."); return; }
+    chunks=[]; rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{ const type=(rec.mimeType||mt||"video/webm").split(";")[0]; S.vids[sc.id]={blob:new Blob(chunks,{type}),type,src:"record"}; stopCam(); showPreview(); };
+    rec.start(1000); let t=0; live.style.display="block"; live.textContent="● 0:00";
+    setCtl('<button class="btn r" id="stop">■ Dừng</button>'); document.getElementById("stop").onclick=()=>rec.state!=="inactive"&&rec.stop();
+    timer=setInterval(()=>{t++; live.textContent=`● ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")} / 1:30`; if(t>=MAX_SEC&&rec.state!=="inactive") rec.stop()},1000);
+  }
+  document.getElementById("play").onclick=()=>{ document.getElementById("qtx").textContent="“"+sc.quote+"”"; audioEl.currentTime=0; audioEl.play().catch(()=>{});
+    if(!S.vids[sc.id]&&!stream){ audioEl.onended=()=>{ if(!S.vids[sc.id]&&!stream) startCam() }; setCtl('<span class="muted">Camera sẽ bật sau khi bác sĩ nói xong.</span>') } };
+  document.getElementById("fb").onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>25*1048576){ err("Tệp lớn hơn 25 MB. Anh chị quay ngắn hơn hoặc chọn chất lượng thấp hơn rồi thử lại."); return } stopCam(); S.vids[sc.id]={blob:f,type:f.type||"video/mp4",src:"upload"}; showPreview(); };
+  if(has){ document.getElementById("qtx").textContent="“"+sc.quote+"”"; showPreview(); } else setCtl('<span class="muted">Bấm “Nghe bác sĩ nói” để bắt đầu.</span>');
+}
+
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function post(obj){ const r=await fetch(BACKEND_URL,{method:"POST",body:JSON.stringify(obj)}); const j=await r.json(); if(!j.ok) throw new Error(j.error||"Lỗi máy chủ"); return j; }
+async function send(){
+  const msg=document.getElementById("smsg"), bar=document.getElementById("upb"), er=document.getElementById("serr"), rt=document.getElementById("retry");
+  const set=(m,p)=>{msg.textContent=m;bar.style.width=p+"%"};
+  try{
+    if(!BACKEND_URL){ for(let p=0;p<=100;p+=10){ set(p<100?"Đang gửi (chạy thử)…":"Xong",p); await new Promise(r=>setTimeout(r,150)) } S.step++; render(); return; }
+    if(!S.id){ set("Đang gửi phần trả lời…",5);
+      const j=await post({action:"submit",profile:S.profile,answers:S.ans,started:S.started,ua:navigator.userAgent}); S.id=j.id; }
+    const total=SCENARIOS.length; let k=0;
+    for(const sc of SCENARIOS){ k++; const v=S.vids[sc.id]; if(v.sent) continue;
+      set(`Đang gửi video ${k}/${total}… (${(v.blob.size/1048576).toFixed(1)} MB)`,10+80*(k-1)/total);
+      await post({action:"video",id:S.id,scenario:sc.id,mime:v.type,src:v.src,data:await b64(v.blob)}); v.sent=true; }
+    if(!S.anonSent){ set("Đang gửi phần ẩn danh…",95); await post({action:"anon",data:{conf:S.anon.conf,diffs:S.anon.diffs.map(i=>DIFFS[i]),other:S.anon.other,quit:S.anon.quit,hope:S.anon.hope}}); S.anonSent=true; }
+    set("Xong",100); S.step++; render();
+  }catch(e){ er.textContent="Chưa gửi được ("+e.message+"). Anh chị kiểm tra kết nối mạng rồi bấm Gửi lại. Phần đã gửi sẽ không phải gửi lại."; er.classList.remove("hidden"); rt.classList.remove("hidden"); rt.onclick=()=>{er.classList.add("hidden");rt.classList.add("hidden");send()}; }
+}
+
+nextB.onclick=()=>{ if(STEPS[S.step]==="review"&&!confirm("Gửi bài khảo sát? Sau khi gửi anh chị không chỉnh sửa được nữa.")) return; S.step++; render(); };
+backB.onclick=()=>{ if(rec&&rec.state==="recording") return; S.step=Math.max(0,S.step-1); render(); };
+window.addEventListener("beforeunload",e=>{ const st=STEPS[S.step]; if(st!=="intro"&&st!=="done"){ e.preventDefault(); e.returnValue=""; } });
+render();
+</script>
+</body>
+</html>
