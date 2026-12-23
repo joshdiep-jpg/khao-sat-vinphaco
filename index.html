@@ -40,6 +40,8 @@
   .btn{font:inherit;font-weight:700;border-radius:12px;padding:14px 18px;border:0;cursor:pointer}
   .btn.p{background:var(--navy);color:#fff;flex:1}.btn.s{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
   .btn.r{background:var(--red);color:#fff}
+  .inapp{background:#FDECEC;border:1.5px solid var(--red);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}.inapp b{color:var(--red)}.inapp .row{margin-top:10px}.inapp .btn{padding:11px 12px;font-size:15px}
+  .camwarn{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;line-height:1.35;padding:8px 10px;border-radius:8px}
   .btn:disabled{opacity:.4;cursor:not-allowed}
   .qno{font-size:14px;font-weight:700;color:var(--gray);margin-bottom:6px}
   .doctor{display:flex;gap:12px;align-items:center;background:var(--light);border-radius:12px;padding:12px;margin:10px 0}
@@ -73,6 +75,28 @@
 /* ===== Cấu hình: dán URL Web App của Google Apps Script vào đây. Để trống = chế độ chạy thử, không lưu dữ liệu. ===== */
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyN5tuGaLfOVHon0CkYRTguMBLUbozbCqJWvWheGubLhBOFydAaNV_73-hj192TkYQ/exec";
 const MAX_SEC = 90, PREP_SEC = 20;
+/* ===== Nhận biết trình duyệt bên trong ứng dụng (Zalo, Facebook, Messenger...): camera thường không hiện hình ===== */
+const UA = navigator.userAgent||"";
+const INAPP_NAME = /Zalo/i.test(UA)?"Zalo":/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?"Facebook":/Messenger/i.test(UA)?"Messenger":/Instagram/i.test(UA)?"Instagram":/MicroMessenger/i.test(UA)?"WeChat":/\bLine\//i.test(UA)?"LINE":/TikTok|musical_ly/i.test(UA)?"TikTok":"";
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints>1);
+const IS_ANDROID = /Android/i.test(UA);
+function inappBox(){
+  if(!INAPP_NAME) return "";
+  const how = IS_IOS ? "bấm dấu <b>⋯</b> ở góc trên bên phải, chọn <b>Mở bằng trình duyệt</b> (hoặc <b>Mở trong Safari</b>)"
+                     : "bấm dấu <b>⋮</b> hoặc <b>⋯</b> ở góc trên bên phải, chọn <b>Mở bằng trình duyệt</b>";
+  const openBtn = IS_ANDROID ? '<button class="btn p" data-open="chrome">Mở bằng Chrome</button>' : (IS_IOS ? '<button class="btn p" data-open="safari">Mở bằng Safari</button>' : "");
+  return `<div class="inapp"><b>Anh chị đang mở trang trong ứng dụng ${INAPP_NAME}.</b> Ứng dụng này có thể không hiện hình khi quay video. Để làm bài thuận lợi, anh chị ${how}.<div class="row">${openBtn}<button class="btn s" data-copy="1">Sao chép đường link</button></div></div>`;
+}
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"), c=e.target.closest("[data-copy]");
+  const url=location.href.split("#")[0];
+  if(o){ if(o.dataset.open==="chrome") location.href="intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";
+         else location.href="x-safari-"+url; }
+  if(c){ const done=()=>{c.textContent="Đã sao chép. Dán vào Safari hoặc Chrome"};
+         if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,()=>prompt("Sao chép đường link này:",url));
+         else prompt("Sao chép đường link này:",url); }
+});
+
 
 const QUESTIONS = [
  {t:"Anh chị đến khoa đúng giờ giao ban vừa xong. Bác sĩ đi ngang qua, nói nhanh: “Tôi bận, để lúc khác.” Anh chị làm gì?",
@@ -118,7 +142,7 @@ function render(){
   nextB.classList.remove("hidden"); nextB.disabled=false;
   const demo = BACKEND_URL? "" : '<div class="demo">Bản chạy thử: câu trả lời và video <b>không được lưu</b>.</div>';
   if(st==="intro"){
-    app.innerHTML=demo+`<p class="eyebrow">Kỹ năng thuyết phục khách hàng bệnh viện</p><h1>Bài khảo sát đầu vào</h1>
+    app.innerHTML=demo+inappBox()+`<p class="eyebrow">Kỹ năng thuyết phục khách hàng bệnh viện</p><h1>Bài khảo sát đầu vào</h1>
     <p>Kính chào anh chị. Bài khảo sát giúp giảng viên hiểu cách anh chị đang làm việc với khách hàng, để lớp học ngày <b>18/01/2027</b> đi đúng vào những tình huống anh chị gặp hằng ngày.</p>
     <div class="card"><b>Thời gian: khoảng 15–20 phút</b><ul class="steps"><li><b>Phần 1:</b> 8 tình huống, chọn cách xử lý phù hợp nhất.</li><li><b>Phần 2:</b> nghe 2 câu nói của bác sĩ và tự quay video trả lời, mỗi lần tối đa 90 giây.</li><li><b>Phần 3:</b> chia sẻ ẩn danh, không gắn với tên anh chị.</li></ul></div>
     <div class="note"><b>Chuẩn bị:</b> chỗ yên tĩnh, đủ sáng; bật âm lượng hoặc đeo tai nghe; cho phép trang dùng camera và micro khi được hỏi.</div>
@@ -151,7 +175,7 @@ function render(){
     nextB.textContent= i===QUESTIONS.length-1?"Sang phần 2":"Tiếp theo"; nextB.disabled=!S.ans[i];
   }
   else if(st==="p2intro"){
-    app.innerHTML=`<p class="eyebrow">Phần 2 / 3</p><h1>Tự quay video trả lời bác sĩ</h1>
+    app.innerHTML=inappBox()+`<p class="eyebrow">Phần 2 / 3</p><h1>Tự quay video trả lời bác sĩ</h1>
     <p>Anh chị sẽ nghe 2 câu nói của một bác sĩ. Sau mỗi câu, hãy trả lời như đang nói chuyện thật với bác sĩ đó.</p>
     <div class="card"><ul class="steps"><li>Bấm <b>Nghe bác sĩ nói</b>.</li><li>Có ${PREP_SEC} giây suy nghĩ. Sẵn sàng sớm thì bấm <b>Quay ngay</b>.</li><li>Nói tối đa ${MAX_SEC} giây, bấm <b>Dừng</b> khi xong.</li><li>Xem lại, mỗi tình huống được <b>quay lại 1 lần</b>.</li></ul></div>
     <div class="note">Đây không phải bài kiểm tra trình bày. Không cần nói hay, chỉ cần nói đúng cách anh chị đang làm ngoài thực tế.</div>`;
@@ -191,10 +215,10 @@ function render(){
 
 function renderVideo(sc){
   const has=S.vids[sc.id], left=1-(S.attempts[sc.id]||0);
-  app.innerHTML=`<p class="eyebrow">Phần 2 · ${sc.id}/${SCENARIOS.length}</p><h2>${esc(sc.title)}</h2><p>${esc(sc.ctx)}</p>
+  app.innerHTML=inappBox()+`<p class="eyebrow">Phần 2 · ${sc.id}/${SCENARIOS.length}</p><h2>${esc(sc.title)}</h2><p>${esc(sc.ctx)}</p>
   <div class="doctor"><div class="av">BS</div><div><div class="quote" id="qtx">Bấm nút bên dưới để nghe bác sĩ nói.</div></div></div>
   <button class="btn s" id="play" style="width:100%">🔊 Nghe bác sĩ nói</button>
-  <div class="vidwrap" id="vw"><video id="vv" playsinline muted></video><span class="live" id="live">● 0:00</span><div class="big" id="big"></div></div>
+  <div class="vidwrap" id="vw"><video id="vv" playsinline webkit-playsinline autoplay muted></video><div class="camwarn hidden" id="cw">Khung hình chưa hiện nhưng máy <b>vẫn đang ghi hình và tiếng</b> bình thường. Anh chị cứ nhìn vào camera và nói. Muốn thấy hình, hãy mở trang bằng Safari hoặc Chrome.</div><span class="live" id="live">● 0:00</span><div class="big" id="big"></div></div>
   <div class="row" id="ctl"></div><p class="err hidden" id="verr"></p>
   <details style="margin-top:12px"><summary class="muted">Không quay được trên trang này?</summary><p class="muted">Quay bằng camera điện thoại (tối đa ${MAX_SEC} giây, nên chọn chất lượng thấp nhất), rồi chọn tệp tại đây:</p><input type="file" id="fb" accept="video/*" capture="user"></details>`;
   audioEl=new Audio(sc.audio);
@@ -202,7 +226,7 @@ function renderVideo(sc){
   const err=m=>{verr.textContent=m;verr.classList.remove("hidden")};
   nextB.textContent = sc.id===SCENARIOS.length?"Sang phần 3":"Tình huống tiếp theo"; nextB.disabled=!has;
   const setCtl=h=>{ctl.innerHTML=h};
-  function showPreview(){ const v=S.vids[sc.id]; vv.srcObject=null; vv.classList.remove("mirror"); vv.src=URL.createObjectURL(v.blob); vv.muted=false; vv.controls=true; big.style.display="none"; live.style.display="none";
+  function showPreview(){ const cwx=document.getElementById("cw"); if(cwx) cwx.classList.add("hidden"); const v=S.vids[sc.id]; vv.srcObject=null; vv.classList.remove("mirror"); vv.src=URL.createObjectURL(v.blob); vv.muted=false; vv.controls=true; big.style.display="none"; live.style.display="none";
     const l=1-(S.attempts[sc.id]||0);
     setCtl(`<span class="ok" style="flex-basis:100%">Đã có video (${(v.blob.size/1048576).toFixed(1)} MB). Xem lại ở trên.</span>${l>0?'<button class="btn s" id="redo">Quay lại (còn 1 lần)</button>':'<span class="muted">Đã dùng hết lượt quay lại.</span>'}`);
     const r=document.getElementById("redo"); if(r) r.onclick=()=>{S.attempts[sc.id]=(S.attempts[sc.id]||0)+1; delete S.vids[sc.id]; nextB.disabled=true; startCam()};
@@ -211,14 +235,15 @@ function renderVideo(sc){
     verr.classList.add("hidden");
     try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:{echoCancellation:true,noiseSuppression:true}}); }
     catch(e){ err(e.name==="NotAllowedError"?"Anh chị chưa cho phép dùng camera và micro. Hãy cho phép trong cài đặt trình duyệt rồi tải lại trang, hoặc dùng cách quay bằng camera điện thoại ở bên dưới.":"Không mở được camera trên thiết bị này. Anh chị dùng cách quay bằng camera điện thoại ở bên dưới."); return; }
-    vv.controls=false; vv.removeAttribute("src"); vv.srcObject=stream; vv.muted=true; vv.classList.add("mirror"); vv.play();
+    vv.controls=false; vv.removeAttribute("src"); vv.srcObject=stream; vv.muted=true; vv.classList.add("mirror"); const pl=()=>{const r=vv.play(); if(r&&r.catch) r.catch(()=>{})}; pl(); vv.onloadedmetadata=pl;
+    setTimeout(()=>{ const cw=document.getElementById("cw"); if(cw && stream && (vv.paused || !vv.videoWidth)) cw.classList.remove("hidden"); },1800);
     let s=PREP_SEC; big.style.display="flex"; const showS=()=>{big.innerHTML="<div>"+s+"<small>giây chuẩn bị</small></div>"}; showS();
     setCtl('<button class="btn r" id="go">● Quay ngay</button>');
     document.getElementById("go").onclick=startRec;
     timer=setInterval(()=>{s--; showS(); if(s<=0) startRec()},1000);
   }
   function startRec(){
-    if(timer){clearInterval(timer);timer=null} big.style.display="none";
+    if(timer){clearInterval(timer);timer=null} big.style.display="none"; try{vv.play().catch(()=>{})}catch(e){}
     const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp8,opus","video/webm"]; const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
     try{ rec=new MediaRecorder(stream, mt?{mimeType:mt,videoBitsPerSecond:600000,audioBitsPerSecond:64000}:{videoBitsPerSecond:600000}); }catch(e){ err("Trình duyệt không hỗ trợ quay trực tiếp. Anh chị dùng cách quay bằng camera điện thoại ở bên dưới."); return; }
     chunks=[]; rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
