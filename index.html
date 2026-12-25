@@ -26,6 +26,7 @@
   label.f{display:block;font-weight:600;margin:12px 0 6px}
   input[type=text],select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   textarea{min-height:96px;resize:vertical}
+  .nums{display:grid;gap:8px}.num{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.num span{flex:1;font-size:15px}.num input{width:78px;font:inherit;font-weight:700;text-align:center;padding:8px;border:1px solid var(--line);border-radius:8px}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:1px}
   .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;cursor:pointer;color:var(--ink)}
   .opt .dot{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
@@ -148,10 +149,12 @@ const SCENARIOS = [
 
 const DIFFS = ["Khó gặp được bác sĩ, khó xin được lịch hẹn","Bác sĩ đã quen dùng thuốc khác","Bác sĩ quan tâm nhiều đến yếu tố thương mại","Không biết nói gì để bác sĩ thay đổi","Thiếu tài liệu, thông tin chuyên môn phù hợp","Áp lực chỉ tiêu, không đủ thời gian","Thiếu hỗ trợ từ quản lý hoặc đồng nghiệp","Tâm lý ngại bị từ chối"];
 
-const S = {step:0, consent:false, profile:{name:"",code:"",area:"",role:""}, order:{}, ans:{}, vids:{}, attempts:{}, anon:{conf:0,diffs:[],other:"",quit:"",hope:""}, started:new Date().toISOString()};
+const S = {step:0, consent:false, profile:{name:"",code:"",area:"",role:""}, order:{}, ans:{}, vids:{}, attempts:{}, anon:{conf:0,diffs:[],other:"",quit:"",hope:""}, work:{n1:"",n2:"",n3:"",n4:"",obj:"",resp:"",target:"",win:"",change:""}, started:new Date().toISOString()};
+try{const w=JSON.parse(localStorage.getItem("vp_work")||"null"); if(w) Object.assign(S.work,w);}catch(e){}
+const saveWork=()=>{try{localStorage.setItem("vp_work",JSON.stringify(S.work))}catch(e){}};
 QUESTIONS.forEach((q,i)=>{const k=Object.keys(q.o);for(let j=k.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[k[j],k[r]]=[k[r],k[j]]}S.order[i]=k});
 
-const STEPS = ["intro","profile","p1intro",...QUESTIONS.map((_,i)=>"q"+i),"p2intro",...SCENARIOS.map(s=>"v"+s.id),"p3","review","sending","done"];
+const STEPS = ["intro","profile","p1intro",...QUESTIONS.map((_,i)=>"q"+i),"w1","w2","p2intro",...SCENARIOS.map(s=>"v"+s.id),"p3","review","sending","done"];
 const app=document.getElementById("app"), nextB=document.getElementById("next"), backB=document.getElementById("back");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let stream=null, rec=null, chunks=[], timer=null, audioEl=null;
@@ -168,7 +171,7 @@ function render(){
   if(st==="intro"){
     app.innerHTML=demo+inappBox()+`<p class="eyebrow">Kỹ năng thuyết phục khách hàng bệnh viện</p><h1>Bài khảo sát đầu vào</h1>
     <p>Kính chào anh chị. Bài khảo sát giúp giảng viên hiểu cách anh chị đang làm việc với khách hàng, để lớp học ngày <b>18/01/2027</b> đi đúng vào những tình huống anh chị gặp hằng ngày.</p>
-    <div class="card"><b>Thời gian: khoảng 15–20 phút</b><ul class="steps"><li><b>Phần 1:</b> 8 tình huống, chọn cách xử lý phù hợp nhất.</li><li><b>Phần 2:</b> nghe 2 câu nói của bác sĩ và tự quay video trả lời, mỗi lần tối đa 90 giây.</li><li><b>Phần 3:</b> chia sẻ ẩn danh, không gắn với tên anh chị.</li></ul></div>
+    <div class="card"><b>Thời gian: khoảng 20–25 phút</b><ul class="steps"><li><b>Phần 1:</b> 8 tình huống, chọn cách xử lý phù hợp nhất.</li><li><b>Phần 2:</b> trả lời ngắn về thực tế công việc của anh chị.</li><li><b>Phần 3:</b> nghe 2 câu nói của bác sĩ và tự quay video trả lời, mỗi lần tối đa 90 giây.</li><li><b>Phần 4:</b> chia sẻ ẩn danh, không gắn với tên anh chị.</li></ul></div>
     <div class="note"><b>Chuẩn bị:</b> chỗ yên tĩnh, đủ sáng; bật âm lượng hoặc đeo tai nghe; cho phép trang dùng camera và micro khi được hỏi.</div>
     <div class="card" style="margin-top:14px"><b>Về dữ liệu của anh chị</b><p class="muted" style="margin:6px 0 0">Kết quả và video chỉ dùng để thiết kế bài học và so sánh sự tiến bộ của chính anh chị sau khoá học. Chỉ giảng viên và bộ phận phụ trách đào tạo của Công ty được xem video; video không chia sẻ công khai và được xoá sau 90 ngày kể từ ngày học. Không có câu trả lời nào bị coi là sai: hãy trả lời đúng như cách anh chị đang làm.</p>
     <label class="chk"><input type="checkbox" id="cs" ${S.consent?"checked":""}><span>Tôi đã đọc và đồng ý để giảng viên và bộ phận đào tạo sử dụng câu trả lời và video của tôi cho mục đích trên.</span></label></div>`;
@@ -188,7 +191,7 @@ function render(){
     nextB.textContent="Tiếp tục"; chk();
   }
   else if(st==="p1intro"){
-    app.innerHTML=`<p class="eyebrow">Phần 1 / 3</p><h1>Xử lý tình huống</h1><p>Có 8 tình huống thường gặp khi làm việc với bác sĩ. Với mỗi tình huống, anh chị chọn <b>một</b> cách xử lý mà mình thấy phù hợp nhất.</p><div class="note">Các lựa chọn đều là những cách anh chị em đồng nghiệp đang làm ngoài thực tế, mỗi cách đều có lý do riêng. Hãy chọn cách <b>anh chị thường làm nhất</b>, không phải cách nghe hay nhất. Câu trả lời thật giúp giảng viên chọn đúng tình huống để luyện tại lớp.</div>`;
+    app.innerHTML=`<p class="eyebrow">Phần 1 / 4</p><h1>Xử lý tình huống</h1><p>Có 8 tình huống thường gặp khi làm việc với bác sĩ. Với mỗi tình huống, anh chị chọn <b>một</b> cách xử lý mà mình thấy phù hợp nhất.</p><div class="note">Các lựa chọn đều là những cách anh chị em đồng nghiệp đang làm ngoài thực tế, mỗi cách đều có lý do riêng. Hãy chọn cách <b>anh chị thường làm nhất</b>, không phải cách nghe hay nhất. Câu trả lời thật giúp giảng viên chọn đúng tình huống để luyện tại lớp.</div>`;
     nextB.textContent="Bắt đầu phần 1";
   }
   else if(st.startsWith("q")){
@@ -198,8 +201,39 @@ function render(){
     S.order[i].forEach(k=>{const b=document.createElement("button");b.className="opt"+(S.ans[i]===k?" sel":"");b.innerHTML='<span class="dot"></span><span></span>';b.lastChild.textContent=q.o[k];b.onclick=()=>{S.ans[i]=k;[...box.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel");nextB.disabled=false};box.appendChild(b)});
     nextB.textContent= i===QUESTIONS.length-1?"Sang phần 2":"Tiếp theo"; nextB.disabled=!S.ans[i];
   }
+  else if(st==="w1"){
+    const w=S.work;
+    app.innerHTML=`<p class="eyebrow">Phần 2 / 4 · Thực tế công việc</p><h1>Khách hàng của anh chị hiện nay</h1>
+    <p>Phần này anh chị gõ câu trả lời ngắn. Không ghi tên bác sĩ hay thông tin người bệnh.</p>
+    <div class="note">Gõ chậm trên điện thoại? Bấm biểu tượng <b>micro</b> trên bàn phím để nói, máy sẽ tự chuyển thành chữ.</div>
+    <label class="f">Trong các bác sĩ anh chị đang làm việc thường xuyên, khoảng bao nhiêu người ở mỗi mức?</label>
+    <div class="nums">${[["n1","Chưa dùng sản phẩm của Công ty"],["n2","Có dùng nhưng ít, thỉnh thoảng"],["n3","Dùng đều cho người bệnh phù hợp"],["n4","Ủng hộ mạnh, ưu tiên kê"]].map(([k,l])=>`<label class="num"><span>${l}</span><input type="number" inputmode="numeric" min="0" max="300" id="${k}" value="${esc(w[k])}" placeholder="0"></label>`).join("")}</div>
+    <label class="f" for="obj">Câu từ chối hoặc phản đối nào của bác sĩ khiến anh chị khó trả lời nhất? Ghi gần đúng như bác sĩ hay nói.</label>
+    <textarea id="obj" placeholder="Ví dụ: “Thuốc tôi đang dùng vẫn ổn, đổi làm gì?”">${esc(w.obj)}</textarea>
+    <label class="f" for="resp">Hiện nay anh chị thường đáp lại câu đó như thế nào?</label>
+    <textarea id="resp">${esc(w.resp)}</textarea>`;
+    const chk=()=>{["n1","n2","n3","n4","obj","resp"].forEach(k=>w[k]=document.getElementById(k).value.trim()); saveWork();
+      nextB.disabled=!(["n1","n2","n3","n4"].every(k=>w[k]!=="") && w.obj.length>=10 && w.resp.length>=10)};
+    ["n1","n2","n3","n4","obj","resp"].forEach(k=>document.getElementById(k).oninput=chk);
+    nextB.textContent="Tiếp tục"; chk();
+  }
+  else if(st==="w2"){
+    const w=S.work;
+    app.innerHTML=`<p class="eyebrow">Phần 2 / 4 · Thực tế công việc</p><h1>Câu chuyện của anh chị</h1>
+    <label class="f" for="tg">Kể ngắn về một bác sĩ chưa ủng hộ mà anh chị muốn chuyển biến nhất trong quý I/2027: bệnh viện tuyến nào, khoa nào, vì sao bác sĩ chưa ủng hộ, anh chị đã thử những gì?</label>
+    <textarea id="tg" style="min-height:130px">${esc(w.target)}</textarea>
+    <label class="f" for="wn">Lần gần nhất anh chị giúp một bác sĩ ủng hộ nhiều hơn, anh chị đã làm gì khác so với trước? <span class="muted">(chưa có thì ghi “chưa có”)</span></label>
+    <textarea id="wn">${esc(w.win)}</textarea>
+    <label class="f" for="cg">Nếu sau khoá học chỉ thay đổi được một điều trong cách làm việc với bác sĩ, anh chị muốn đó là điều gì?</label>
+    <textarea id="cg">${esc(w.change)}</textarea>
+    <p class="muted">Không có câu trả lời đúng hay sai. Câu chuyện thật của anh chị sẽ được dùng làm tình huống luyện tập tại lớp, không nêu tên người kể.</p>`;
+    const chk=()=>{w.target=tg.value.trim(); w.win=wn.value.trim(); w.change=cg.value.trim(); saveWork();
+      nextB.disabled=!(w.target.length>=20 && w.win.length>=3 && w.change.length>=10)};
+    [tg,wn,cg].forEach(e=>e.oninput=chk);
+    nextB.textContent="Sang phần 3"; chk();
+  }
   else if(st==="p2intro"){
-    app.innerHTML=inappBox()+`<p class="eyebrow">Phần 2 / 3</p><h1>Tự quay video trả lời bác sĩ</h1>
+    app.innerHTML=inappBox()+`<p class="eyebrow">Phần 3 / 4</p><h1>Tự quay video trả lời bác sĩ</h1>
     <p>Anh chị sẽ nghe 2 câu nói của một bác sĩ. Sau mỗi câu, hãy trả lời như đang nói chuyện thật với bác sĩ đó.</p>
     <div class="card"><ul class="steps"><li>Bấm <b>Nghe bác sĩ nói</b>.</li><li>Có ${PREP_SEC} giây suy nghĩ. Sẵn sàng sớm thì bấm <b>Quay ngay</b>.</li><li>Nói tối đa ${MAX_SEC} giây, bấm <b>Dừng</b> khi xong.</li><li>Xem lại, mỗi tình huống được <b>quay lại 1 lần</b>.</li></ul></div>
     <div class="note">Đây không phải bài kiểm tra trình bày. Không cần nói hay, chỉ cần nói đúng cách anh chị đang làm ngoài thực tế.</div>`;
@@ -208,7 +242,7 @@ function render(){
   else if(st.startsWith("v")) renderVideo(SCENARIOS.find(s=>"v"+s.id===st));
   else if(st==="p3"){
     const a=S.anon;
-    app.innerHTML=`<p class="eyebrow">Phần 3 / 3 · Ẩn danh</p><h1>Chia sẻ thật lòng</h1>
+    app.innerHTML=`<p class="eyebrow">Phần 4 / 4 · Ẩn danh</p><h1>Chia sẻ thật lòng</h1>
     <div class="card anon"><b>Phần này không gắn với tên và mã số của anh chị.</b> Câu trả lời được lưu riêng, chỉ dùng để giảng viên hiểu khó khăn chung của đội ngũ.</div>
     <label class="f">Anh chị tự tin đến đâu khi phải thuyết phục một bác sĩ chưa ủng hộ?</label>
     <div class="scale" id="sc">${[1,2,3,4,5].map(n=>`<button class="${a.conf===n?"sel":""}" data-n="${n}">${n}</button>`).join("")}</div><div class="scale-l"><span>Chưa tự tin</span><span>Rất tự tin</span></div>
@@ -226,20 +260,20 @@ function render(){
     const p=S.profile;
     app.innerHTML=`<p class="eyebrow">Hoàn tất</p><h1>Kiểm tra trước khi gửi</h1>
     <div class="card"><b>${esc(p.name)}</b><br><span class="muted">Mã số ${esc(p.code)} · ${esc(p.area)} · ${esc(p.role)}</span></div>
-    <div class="card">Phần 1: <span class="ok">đã trả lời ${Object.keys(S.ans).length}/${QUESTIONS.length} tình huống</span><br>Phần 2: ${SCENARIOS.map(s=>S.vids[s.id]?`<span class="ok">video ${s.id} ✓</span>`:`<span class="err">thiếu video ${s.id}</span>`).join(" · ")}<br>Phần 3: <span class="ok">đã điền</span></div>
+    <div class="card">Phần 1: <span class="ok">đã trả lời ${Object.keys(S.ans).length}/${QUESTIONS.length} tình huống</span><br>Phần 2: <span class="ok">đã trả lời</span><br>Phần 3: ${SCENARIOS.map(s=>S.vids[s.id]?`<span class="ok">video ${s.id} ✓</span>`:`<span class="err">thiếu video ${s.id}</span>`).join(" · ")}<br>Phần 4: <span class="ok">đã điền</span></div>
     <p class="muted">Video có dung lượng vài MB, anh chị nên dùng Wi-Fi hoặc 4G ổn định. Không đóng trang khi đang gửi.</p>`;
     nextB.textContent="Gửi bài"; nextB.disabled=!SCENARIOS.every(s=>S.vids[s.id]);
   }
   else if(st==="sending"){ nextB.classList.add("hidden"); app.innerHTML=`<h1>Đang gửi bài…</h1><p id="smsg">Đang gửi phần trả lời.</p><div class="upl"><i id="upb"></i></div><p class="err hidden" id="serr"></p><button class="btn r hidden" id="retry">Gửi lại</button>`; send(); }
   else if(st==="done"){
-    nextB.classList.add("hidden");
+    nextB.classList.add("hidden"); try{localStorage.removeItem("vp_work")}catch(e){}
     app.innerHTML=`<div class="done"><div class="ic">✅</div><h1>Cảm ơn anh chị!</h1><p>Bài khảo sát đã được ghi nhận.</p><p class="muted">Hẹn gặp anh chị tại lớp học ngày 18/01/2027.</p>${BACKEND_URL?"":'<div class="demo">Bản chạy thử: không có dữ liệu nào được lưu.</div>'}</div>`;
   }
 }
 
 function renderVideo(sc){
   const has=S.vids[sc.id], left=1-(S.attempts[sc.id]||0);
-  app.innerHTML=inappBox()+`<p class="eyebrow">Phần 2 · ${sc.id}/${SCENARIOS.length}</p><h2>${esc(sc.title)}</h2><p>${esc(sc.ctx)}</p>
+  app.innerHTML=inappBox()+`<p class="eyebrow">Phần 3 · ${sc.id}/${SCENARIOS.length}</p><h2>${esc(sc.title)}</h2><p>${esc(sc.ctx)}</p>
   <div class="doctor"><div class="av">BS</div><div><div class="quote" id="qtx">Bấm nút bên dưới để nghe bác sĩ nói.</div></div></div>
   <button class="btn s" id="play" style="width:100%">🔊 Nghe bác sĩ nói</button>
   <div class="vidwrap" id="vw"><video id="vv" playsinline webkit-playsinline autoplay muted></video><div class="camwarn hidden" id="cw">Khung hình chưa hiện nhưng máy <b>vẫn đang ghi hình và tiếng</b> bình thường. Anh chị cứ nhìn vào camera và nói. Muốn thấy hình, hãy mở trang bằng Safari hoặc Chrome.</div><span class="live" id="live">● 0:00</span><div class="big" id="big"></div></div>
@@ -248,7 +282,7 @@ function renderVideo(sc){
   audioEl=new Audio(sc.audio);
   const vv=document.getElementById("vv"), ctl=document.getElementById("ctl"), live=document.getElementById("live"), big=document.getElementById("big"), verr=document.getElementById("verr");
   const err=m=>{verr.textContent=m;verr.classList.remove("hidden")};
-  nextB.textContent = sc.id===SCENARIOS.length?"Sang phần 3":"Tình huống tiếp theo"; nextB.disabled=!has;
+  nextB.textContent = sc.id===SCENARIOS.length?"Sang phần 4":"Tình huống tiếp theo"; nextB.disabled=!has;
   const setCtl=h=>{ctl.innerHTML=h};
   function showPreview(){ const cwx=document.getElementById("cw"); if(cwx) cwx.classList.add("hidden"); const v=S.vids[sc.id]; vv.srcObject=null; vv.classList.remove("mirror"); vv.src=URL.createObjectURL(v.blob); vv.muted=false; vv.controls=true; big.style.display="none"; live.style.display="none";
     const l=1-(S.attempts[sc.id]||0);
@@ -290,7 +324,7 @@ async function send(){
   try{
     if(!BACKEND_URL){ for(let p=0;p<=100;p+=10){ set(p<100?"Đang gửi (chạy thử)…":"Xong",p); await new Promise(r=>setTimeout(r,150)) } S.step++; render(); return; }
     if(!S.id){ set("Đang gửi phần trả lời…",5);
-      const j=await post({action:"submit",profile:S.profile,answers:S.ans,started:S.started,ua:navigator.userAgent}); S.id=j.id; }
+      const j=await post({action:"submit",profile:S.profile,answers:S.ans,work:S.work,started:S.started,ua:navigator.userAgent}); S.id=j.id; }
     const total=SCENARIOS.length; let k=0;
     for(const sc of SCENARIOS){ k++; const v=S.vids[sc.id]; if(v.sent) continue;
       set(`Đang gửi video ${k}/${total}… (${(v.blob.size/1048576).toFixed(1)} MB)`,10+80*(k-1)/total);
