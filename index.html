@@ -99,22 +99,46 @@ document.addEventListener("click",e=>{
 
 
 const QUESTIONS = [
- {t:"Anh chị đến khoa đúng giờ giao ban vừa xong. Bác sĩ đi ngang qua, nói nhanh: “Tôi bận, để lúc khác.” Anh chị làm gì?",
-  o:{a:"Đứng chờ ở hành lang đến khi bác sĩ rảnh rồi gặp.",b:"Gửi lại tài liệu cho điều dưỡng rồi đi khoa khác.",c:"Cảm ơn bác sĩ, xin một thời điểm cụ thể khoảng hai phút trong tuần mà bác sĩ thấy thuận tiện.",d:"Tranh thủ nói nhanh ba mươi giây về điểm mạnh của sản phẩm."}},
- {t:"Một bác sĩ chưa ủng hộ đã từ chối gặp anh chị ba lần liên tiếp. Bước tiếp theo hợp lý nhất là gì?",
-  o:{a:"Chuyển sang khách hàng khác vì bác sĩ này không có tiềm năng.",b:"Ghi lại lý do từng lần từ chối, rồi đổi cách tiếp cận: hẹn trước qua điện thoại, đi cùng Quản lý vùng, hoặc mời tham dự một buổi sinh hoạt khoa học.",c:"Tiếp tục ghé đều mỗi tuần như cũ cho bác sĩ quen mặt.",d:"Báo Quản lý vùng là bác sĩ này không hợp tác."}},
- {t:"Bác sĩ nói: “Thuốc bên em giá cao hơn thuốc tôi đang dùng.” Anh chị phản hồi thế nào?",
-  o:{a:"Hỏi thêm bác sĩ đang cân nhắc chi phí cho nhóm người bệnh nào, rồi trình bày giá trị liên quan đúng nhóm người bệnh đó.",b:"Nói rằng thuốc của đối thủ kém chất lượng hơn nên mới rẻ.",c:"Gợi ý sẽ có hỗ trợ thêm cho riêng bác sĩ nếu bác sĩ dùng.",d:"Đồng ý là giá cao rồi chuyển sang chủ đề khác."}},
- {t:"Bác sĩ đang ủng hộ ít hỏi một số liệu nghiên cứu mà anh chị không nhớ chắc. Anh chị làm gì?",
-  o:{a:"Trả lời theo trí nhớ để bác sĩ không mất niềm tin.",b:"Nói rõ mình chưa chắc, xin hẹn gửi tài liệu có nguồn trong một thời hạn cụ thể và giữ đúng hẹn.",c:"Khéo léo chuyển sang điểm mạnh khác của sản phẩm.",d:"Khẳng định thuốc đã được dùng rộng rãi, bác sĩ cứ yên tâm."}},
- {t:"Một bác sĩ trước đây ủng hộ nhiều, nay giảm hẳn sau khi Công ty thay đổi cách làm việc với khách hàng. Anh chị ưu tiên làm gì?",
-  o:{a:"Chia sẻ với bác sĩ rằng chính sách mới cũng làm mình khó.",b:"Chờ một thời gian, có thể chính sách sẽ thay đổi lại.",c:"Tăng số lần ghé thăm để giữ quan hệ.",d:"Xin gặp để lắng nghe điều gì đã thay đổi với bác sĩ, rồi đề xuất giá trị chuyên môn mới phù hợp, như cập nhật khoa học hay hội thảo."}},
- {t:"Đầu tháng, chỉ tiêu cao, anh chị phụ trách khoảng 20 khách hàng. Anh chị phân bổ thời gian thế nào?",
-  o:{a:"Thăm đều tất cả khách hàng để không bỏ sót ai.",b:"Tập trung vào khách hàng đang ủng hộ nhiều cho chắc doanh số.",c:"Xếp khách hàng theo mức độ ủng hộ và số người bệnh phù hợp, chọn vài khách hàng ưu tiên ở từng mức và lên kế hoạch riêng cho từng người.",d:"Ưu tiên những khách hàng dễ gặp, gần tuyến đường đi."}},
- {t:"Cuộc trao đổi với một bác sĩ chưa ủng hộ diễn ra khá cởi mở. Anh chị kết thúc thế nào?",
-  o:{a:"Cảm ơn và chào bác sĩ, để lần sau tính tiếp.",b:"Đề nghị bác sĩ kê đơn ngay từ tuần này.",c:"Hỏi bác sĩ khi nào sẽ dùng thử sản phẩm.",d:"Tóm tắt điều bác sĩ quan tâm và đề nghị một bước nhỏ cụ thể, như hẹn lần gặp tiếp theo kèm tài liệu đúng điều bác sĩ quan tâm."}},
- {t:"Một đồng nghiệp nói: “Khách hàng miền Bắc khó lắm, làm cách nào cũng vậy thôi.” Anh chị phản hồi thế nào?",
-  o:{a:"Đồng ý, vì thực tế đúng là như vậy.",b:"Ghi nhận là khó, rồi rủ đồng nghiệp cùng nhìn lại một khách hàng cụ thể đã chuyển biến và cách đã làm được.",c:"Tranh luận để chứng minh đồng nghiệp sai.",d:"Không nói gì, tập trung vào việc của mình."}}
+ {t:"Thứ Sáu cuối tháng, anh chị còn thiếu khá nhiều chỉ tiêu. Trưởng khoa ở một bệnh viện tỉnh đã từ chối gặp anh chị ba lần trong tháng, lần gần nhất còn nói: “Em đừng mất công nữa.” Tuần tới, thực tế anh chị sẽ làm gì với bác sĩ này?",
+  o:{a:"Vẫn ghé đều như cũ nhưng chỉ chào hỏi ngắn, không nhắc đến sản phẩm, để giữ mặt và chờ một thời điểm thuận lợi hơn.",
+     b:"Nhờ Quản lý vùng đi cùng một lần, vì có cấp trên đến gặp thì bác sĩ thường nể và dễ dành thời gian hơn.",
+     c:"Tạm dừng ghé hai tuần, hỏi điều dưỡng trưởng xem vì sao Trưởng khoa từ chối, rồi quay lại với một lý do gặp khác.",
+     d:"Dồn thời gian sang các bác sĩ đang ủng hộ để kịp chỉ tiêu tháng này, còn bác sĩ này để sang quý sau rồi tính tiếp."}},
+ {t:"Bác sĩ nói thẳng: “Hãng kia vẫn lo cho anh em bác sĩ đầy đủ, bên em giờ chỉ có tài liệu với hội thảo thì khó lắm.” Câu trả lời nào gần nhất với điều anh chị sẽ nói?",
+  o:{a:"Chia sẻ thật lòng là bên em cũng muốn lắm nhưng chính sách giờ chặt quá, mong bác sĩ thông cảm và vẫn ủng hộ em.",
+     b:"Thừa nhận cách làm của Công ty đã khác, rồi hỏi bác sĩ đang cần gì nhất cho chuyên môn để đề xuất hoạt động phù hợp.",
+     c:"Hứa sẽ đề xuất với Công ty xem có hình thức hỗ trợ nào đúng quy định cho bác sĩ, để giữ quan hệ trong lúc chờ.",
+     d:"Nhấn mạnh chất lượng và nguồn gốc thuốc của Công ty tốt hơn, bác sĩ dùng sẽ yên tâm hơn cho người bệnh của mình."}},
+ {t:"Một bác sĩ đang ủng hộ ở mức trung bình nói: “Giá bên em cao hơn, khoa dược đang siết chi phí, tôi khó kê nhiều.” Phản ứng đầu tiên của anh chị thường là gì?",
+  o:{a:"Hỏi lại khoa dược đang siết ở nhóm thuốc nào, và những người bệnh nào bác sĩ vẫn thấy cần dùng thuốc tốt hơn.",
+     b:"Đề nghị bác sĩ giữ ở mức ít hơn cũng được, miễn đừng ngừng hẳn, để sản phẩm vẫn còn chỗ đứng trong khoa.",
+     c:"Hiểu là vướng ở khoa dược, nên chuyển bớt thời gian sang những bác sĩ và khoa khác đang ít bị siết chi phí hơn.",
+     d:"Gửi bác sĩ bảng so sánh hiệu quả và chi phí cả liệu trình, để thấy tổng chi phí điều trị thật ra không chênh nhiều."}},
+ {t:"Bác sĩ đang tỏ ra quan tâm thì hỏi về một tương tác thuốc mà anh chị không chắc câu trả lời. Thực tế anh chị sẽ làm gì?",
+  o:{a:"Mời bác sĩ xem phần tương tác trong tờ hướng dẫn sử dụng, vì ở đó đã có đầy đủ thông tin chính thức của nhà sản xuất.",
+     b:"Nói rõ mình chưa chắc điểm này, hẹn gửi thông tin có nguồn từ bộ phận chuyên môn trong ngày hoặc sáng hôm sau.",
+     c:"Trả lời phần mình biết chắc, rồi khéo léo đưa câu chuyện về điểm mạnh chính của thuốc để giữ mạch quan tâm.",
+     d:"Trả lời theo hiểu biết chung về nhóm thuốc, vì nhiều khả năng là đúng và không muốn làm gián đoạn buổi trao đổi."}},
+ {t:"Công ty chuyển sang hội thảo khoa học thay cho nhiều hoạt động trước đây. Một bác sĩ quen nói: “Hội thảo thì tôi bận lắm, mấy cái đó không cần đâu em.” Anh chị làm gì?",
+  o:{a:"Thôi không mời bác sĩ này nữa, chuyển sang mời các bác sĩ trẻ dễ tham gia hơn để hội thảo đủ người như kế hoạch.",
+     b:"Đồng tình với bác sĩ, vì thực tế nhiều bác sĩ miền Bắc không mặn mà hội thảo, nên tập trung giữ quan hệ cá nhân.",
+     c:"Vẫn gửi thư mời và bản tóm tắt nội dung hội thảo để bác sĩ tự xem, bác sĩ thu xếp đến được thì tốt.",
+     d:"Hỏi bác sĩ đang cần cập nhật chủ đề chuyên môn nào và hình thức nào tiện, như buổi ngắn tại khoa, rồi đề xuất với Marketing."}},
+ {t:"Còn 10 ngày cuối tháng, doanh số mới đạt 70% chỉ tiêu. Thực tế, anh chị sẽ dành phần lớn thời gian cho nhóm khách hàng nào?",
+  o:{a:"Đi đều tất cả khách hàng trên tuyến, gặp được ai thì làm việc với người đó, vì cuối tháng ai cũng có thể kê thêm.",
+     b:"Các bác sĩ đang ủng hộ nhiều nhất, xin thêm số lượng, vì đây là nơi chắc chắn nhất để bù phần còn thiếu.",
+     c:"Vài bác sĩ đang ủng hộ trung bình nhưng có nhiều người bệnh phù hợp, chỉ cần thêm một bước là tăng được.",
+     d:"Nhờ vài bác sĩ thân kê dồn trong tháng này để kịp chỉ tiêu, tháng sau giảm lại cũng không sao."}},
+ {t:"Lần đầu gặp một bác sĩ chưa ủng hộ, bác sĩ lắng nghe khá cởi mở được mười phút rồi bắt đầu nhìn đồng hồ. Anh chị thường làm gì?",
+  o:{a:"Cảm ơn bác sĩ đã dành thời gian, để lại tài liệu và hẹn sẽ ghé thăm lại vào một dịp gần nhất.",
+     b:"Hỏi thẳng bác sĩ tuần này có kê được không, vì đã tạo được thiện cảm thì nên chốt luôn kẻo nguội.",
+     c:"Tranh thủ trình bày thật nhanh các điểm mạnh còn lại của sản phẩm để bác sĩ có đủ thông tin cân nhắc.",
+     d:"Tóm lại điều bác sĩ quan tâm nhất và xin một bước nhỏ, như dùng thử cho vài người bệnh hoặc hẹn ngày gặp lại."}},
+ {t:"Trong buổi họp vùng, cấp trên hỏi vì sao doanh số ETC miền Bắc giảm. Câu nào gần nhất với điều anh chị thật sự nghĩ, dù có thể không nói ra?",
+  o:{a:"Khách hàng miền Bắc quen cách làm thương mại, chính sách mới làm mình mất lợi thế rõ rệt so với đối thủ.",
+     b:"Thị trường khó hơn thật, nhưng cách làm của chính tôi chưa thay đổi kịp, tôi cần đổi cách tiếp cận ở vài khách hàng.",
+     c:"Giá thuốc và kết quả thầu năm nay bất lợi, đó là những yếu tố người đi thị trường rất khó tác động được.",
+     d:"Có cả lý do khách quan lẫn chủ quan, tôi nghĩ Công ty cần hỗ trợ thêm công cụ, chính sách và đào tạo."}}
 ];
 
 const SCENARIOS = [
@@ -156,7 +180,7 @@ function render(){
     app.innerHTML=demo+`<p class="eyebrow">Thông tin học viên</p><h1>Anh chị cho biết một vài thông tin</h1>
     <label class="f" for="nm">Họ và tên</label><input type="text" id="nm" autocomplete="name" value="${esc(p.name)}">
     <label class="f" for="cd">Mã số nhân viên</label><input type="text" id="cd" autocapitalize="characters" value="${esc(p.code)}">
-    <label class="f" for="ar">Vùng phụ trách</label><select id="ar"><option value="">Chọn vùng</option>${["Vùng 1","Vùng 2","Vùng 3","Vùng 4","Toàn miền Bắc","Khác"].map(v=>`<option ${p.area===v?"selected":""}>${v}</option>`).join("")}</select>
+    <label class="f" for="ar">Vùng phụ trách</label><select id="ar"><option value="">Chọn vùng</option>${["Miền Bắc 01","Miền Bắc 02","Miền Bắc 03","Miền Bắc 04","Miền Bắc 05","Toàn miền Bắc","Khác"].map(v=>`<option ${p.area===v?"selected":""}>${v}</option>`).join("")}</select>
     <label class="f" for="rl">Vị trí</label><select id="rl"><option value="">Chọn vị trí</option>${["Trình dược viên","Quản lý vùng","Giám đốc"].map(v=>`<option ${p.role===v?"selected":""}>${v}</option>`).join("")}</select>
     <p class="muted" style="margin-top:12px">Mã số nhân viên giúp Công ty đối chiếu kết quả trước và sau khoá học của chính anh chị.</p>`;
     const chk=()=>{p.name=nm.value.trim();p.code=cd.value.trim().toUpperCase();p.area=ar.value;p.role=rl.value;nextB.disabled=!(p.name&&p.code&&p.area&&p.role)};
@@ -164,7 +188,7 @@ function render(){
     nextB.textContent="Tiếp tục"; chk();
   }
   else if(st==="p1intro"){
-    app.innerHTML=`<p class="eyebrow">Phần 1 / 3</p><h1>Xử lý tình huống</h1><p>Có 8 tình huống thường gặp khi làm việc với bác sĩ. Với mỗi tình huống, anh chị chọn <b>một</b> cách xử lý mà mình thấy phù hợp nhất.</p><div class="note">Các lựa chọn đều có thể gặp ngoài thực tế. Hãy chọn theo cách anh chị thật sự sẽ làm.</div>`;
+    app.innerHTML=`<p class="eyebrow">Phần 1 / 3</p><h1>Xử lý tình huống</h1><p>Có 8 tình huống thường gặp khi làm việc với bác sĩ. Với mỗi tình huống, anh chị chọn <b>một</b> cách xử lý mà mình thấy phù hợp nhất.</p><div class="note">Các lựa chọn đều là những cách anh chị em đồng nghiệp đang làm ngoài thực tế, mỗi cách đều có lý do riêng. Hãy chọn cách <b>anh chị thường làm nhất</b>, không phải cách nghe hay nhất. Câu trả lời thật giúp giảng viên chọn đúng tình huống để luyện tại lớp.</div>`;
     nextB.textContent="Bắt đầu phần 1";
   }
   else if(st.startsWith("q")){
