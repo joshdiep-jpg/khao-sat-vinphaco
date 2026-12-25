@@ -78,6 +78,7 @@
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyN5tuGaLfOVHon0CkYRTguMBLUbozbCqJWvWheGubLhBOFydAaNV_73-hj192TkYQ/exec";
 const MAX_SEC = 90, PREP_SEC = 20;
 /* ===== Nhận biết trình duyệt bên trong ứng dụng (Zalo, Facebook, Messenger...): camera thường không hiện hình ===== */
+const REVIEW = /[?&]duyet=1\b/.test(location.search);
 const UA = navigator.userAgent||"";
 const INAPP_NAME = /Zalo/i.test(UA)?"Zalo":/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?"Facebook":/Messenger/i.test(UA)?"Messenger":/Instagram/i.test(UA)?"Instagram":/MicroMessenger/i.test(UA)?"WeChat":/\bLine\//i.test(UA)?"LINE":/TikTok|musical_ly/i.test(UA)?"TikTok":"";
 const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints>1);
@@ -136,7 +137,7 @@ function render(){
   document.getElementById("prog").style.width=Math.round(100*S.step/(STEPS.length-1))+"%";
   backB.classList.toggle("hidden", S.step===0 || st==="sending" || st==="done");
   nextB.classList.remove("hidden"); nextB.disabled=false;
-  const demo = BACKEND_URL? "" : '<div class="demo">Bản chạy thử: câu trả lời và video <b>không được lưu</b>.</div>';
+  const demo = REVIEW ? '<div class="demo"><b>Bản xem duyệt.</b> Anh chị có thể làm thử toàn bộ bài, kể cả quay video. Bài làm được đánh dấu “DUYỆT” và sẽ được xoá trước khi gửi link cho học viên.</div>' : BACKEND_URL? "" : '<div class="demo">Bản chạy thử: câu trả lời và video <b>không được lưu</b>.</div>';
   if(st==="intro"){
     app.innerHTML=demo+inappBox()+`<p class="eyebrow">Kỹ năng thuyết phục khách hàng bệnh viện</p><h1>Bài khảo sát đầu vào</h1>
     <p>Kính chào anh chị. Bài khảo sát giúp giảng viên hiểu cách anh chị đang làm việc với khách hàng, để lớp học ngày <b>18/01/2027</b> đi đúng vào những tình huống anh chị gặp hằng ngày.</p>
@@ -293,7 +294,7 @@ async function send(){
   try{
     if(!BACKEND_URL){ for(let p=0;p<=100;p+=10){ set(p<100?"Đang gửi (chạy thử)…":"Xong",p); await new Promise(r=>setTimeout(r,150)) } S.step++; render(); return; }
     if(!S.id){ set("Đang gửi phần trả lời…",5);
-      const j=await post({action:"submit",profile:S.profile,answers:S.ans,work:S.work,started:S.started,ua:navigator.userAgent}); S.id=j.id; }
+      const j=await post({action:"submit",profile:REVIEW?Object.assign({},S.profile,{code:"DUYET_"+S.profile.code}):S.profile,answers:S.ans,work:S.work,started:S.started,ua:navigator.userAgent}); S.id=j.id; }
     const total=SCENARIOS.length; let k=0;
     for(const sc of SCENARIOS){ k++; const v=S.vids[sc.id]; if(v.sent) continue;
       set(`Đang gửi video ${k}/${total}… (${(v.blob.size/1048576).toFixed(1)} MB)`,10+80*(k-1)/total);
